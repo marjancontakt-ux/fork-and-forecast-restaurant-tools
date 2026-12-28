@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant food cost calculator | Fork &amp; Forecast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4e9;color:#103e34;font:17px/1.5 system-ui}main{max-width:970px;margin:auto;padding:5vw 22px}
+header{font-weight:750;letter-spacing:.15em;font-size:14px;border-bottom:2px solid #bc9045;padding-bottom:15px}
+h1{font:clamp(34px,6vw,58px)/1.1 Georgia;margin:32px 0 12px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:32px 0}
+form,article{padding:clamp(18px,3vw,34px);border-radius:16px;background:white}
+article{background:#103e34;color:white}label{display:block;font-size:15px;font-weight:600}
+input,select{display:block;width:100%;margin:5px 0 14px;padding:9px;font:inherit;color:inherit;background:#fcfbf7;border:1px solid #8a9e97;border-radius:6px}
+output{display:block;font:44px Georgia;color:#ffda8b;margin:8px 0 24px;overflow-wrap:anywhere}
+p{margin:10px 0}article p{border-top:1px solid #ffffff50;padding:13px 0 0}b{display:block;font-size:21px;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:4px}footer{display:flex;flex-wrap:wrap;gap:18px;font-weight:600}small{display:block;margin:20px 0}
+@media(max-width:680px){section{grid-template-columns:1fr}}
+</style>
+<main><header>FORK &amp; FORECAST</header>
+<h1>What should you charge?</h1>
+<p>Enter one batch of your recipe. Use the same currency throughout.</p>
+<section><form id="costs">
+<label>Currency<select id="unit"><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option><option>SAR</option><option>CAD</option><option>AUD</option></select></label>
+<label>Batch ingredient cost<input type="number" id="batch" value="180" required min="0.01" step="any"></label>
+<label>Sellable portions<input type="number" id="qty" value="30" required min="1" step="1"></label>
+<label>Current menu price before tax<input type="number" id="price" value="18" required min="0.01" step="any"></label>
+<label>Target food cost (%)<input type="number" id="target" value="30" required min="0.01" max="100" step="any"></label>
+<button type="reset">Restore example</button></form>
+<article aria-live="polite">Menu price at target<output id="result"></output>
+<p>Cost per portion<b id="portion"></b></p><p>Current food cost<b id="rate"></b></p><p>Current price less ingredients<b id="left"></b></p>
+<small id="note"></small></article></section>
+<footer><a href="https://www.fork-forecast.com/?utm_source=github&amp;utm_medium=calculator#restaurant-catalogue">Browse restaurant tools ↗</a><a href="https://ko-fi.com/forkandforecast">Visit Ko-fi ↗</a></footer></main>
+<script>
+const el=id=>document.getElementById(id),form=el('costs');
+function calculate(){
+ const [batch,n,p,t]=['batch','qty','price','target'].map(id=>el(id).valueAsNumber);
+ const cost=batch/n,values=[cost*100/t,cost,cost*100/p,p-cost];
+ const ok=form.checkValidity()&&values.every(Number.isFinite);
+ ['result','portion','rate','left'].forEach((id,i)=>{
+ el(id).textContent=!ok?'—':i===2?values[i].toFixed(2)+'%':el('unit').value+' '+values[i].toFixed(2);
+ });
+ el('note').textContent=ok?'Prices rounded to two decimals. The amount left must still cover labour, overhead and other expenses.':'Enter positive amounts, whole portions and a target between 0.01% and 100%.';
+}
+form.oninput=calculate;
+form.onreset=()=>setTimeout(calculate,0);
+form.onsubmit=e=>e.preventDefault();
+calculate();
+</script></html>
